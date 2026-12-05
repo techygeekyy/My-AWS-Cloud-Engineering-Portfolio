@@ -6,9 +6,10 @@ on:
       - main
     paths:
       - 'backend/**'
+      - '.github/workflows/deploy-lambda-canary.yml'
 
 permissions:
-  id-token: write   # Gives permission to Github to create OIDC token
+  id-token: write
   contents: read
 
 env:
@@ -25,7 +26,13 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Configure AWS Credentials via OIDC (Zero Secrets!)
+      - name: Debug OIDC Token
+        run: |
+          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r '.value')
+          echo "$TOKEN" | cut -d '.' -f2 | tr '_-' '/+' | base64 -d || true
+          echo ""
+
+      - name: Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::723913710004:role/GitHubActionsLambdaCanaryRole
@@ -38,19 +45,16 @@ jobs:
           zip -r ../function.zip .
           cd ..
 
-          # 1. Update $LATEST 
           aws lambda update-function-code \
             --function-name $FUNCTION_NAME \
             --zip-file fileb://function.zip
 
           aws lambda wait function-updated --function-name $FUNCTION_NAME
 
-          # 2. Publish Immutable Version 
           NEW_VERSION=$(aws lambda publish-version \
             --function-name $FUNCTION_NAME \
             --query 'Version' --output text)
 
-          # 3. Fetch live Alias version 
           CURRENT_VERSION=$(aws lambda get-alias \
             --function-name $FUNCTION_NAME \
             --name $ALIAS_NAME \
@@ -59,7 +63,7 @@ jobs:
           echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
           echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
 
-      - name: Trigger AWS CodeDeploy Canary Shift (10% -> 100%)
+      - name: Trigger AWS CodeDeploy Canary Shift
         run: |
           cat <<EOF > appspec.json
           {
