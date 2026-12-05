@@ -50,7 +50,6 @@ FAST_TRACK_QA = {
     ),
 }
 
-
 def build_all_projects_overview() -> str:
     """Builds a clean, structured list of all projects directly from knowledge_base.json."""
     lines = ["Here is an overview of **Amol Raut's Cloud, DevOps & GenAI Projects**:\n"]
