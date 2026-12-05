@@ -8,7 +8,7 @@ on:
       - 'backend/**'
 
 permissions:
-  id-token: write   # GitHub को OIDC टोकन बनाने की अनुमति देता है
+  id-token: write   # Gives permission to Github to create OIDC token
   contents: read
 
 env:
@@ -38,19 +38,19 @@ jobs:
           zip -r ../function.zip .
           cd ..
 
-          # 1. $LATEST अपडेट करो
+          # 1. Update $LATEST 
           aws lambda update-function-code \
             --function-name $FUNCTION_NAME \
             --zip-file fileb://function.zip
 
           aws lambda wait function-updated --function-name $FUNCTION_NAME
 
-          # 2. नया Immutable Version पब्लिश करो
+          # 2. Publish Immutable Version 
           NEW_VERSION=$(aws lambda publish-version \
             --function-name $FUNCTION_NAME \
             --query 'Version' --output text)
 
-          # 3. अभी live Alias जिस वर्ज़न पर चल रहा है, उसे निकालो
+          # 3. Fetch live Alias version 
           CURRENT_VERSION=$(aws lambda get-alias \
             --function-name $FUNCTION_NAME \
             --name $ALIAS_NAME \
