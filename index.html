@@ -4741,6 +4741,15 @@
           🗑️ Clear
         </button>
       </div>
+      <!-- Dual-Mode AI Engine Switcher (v1 on Left, v2 Active on Right) -->
+       <div class="ai-mode-bar">
+        <button id="btn-mode-v1" class="mode-btn" onclick="switchBotMode('v1')">
+          🤖 v1: AWS Lex
+        </button>
+        <button id="btn-mode-v2" class="mode-btn active" onclick="switchBotMode('v2')">
+          ⚡ v2: GenAI RAG
+        </button>
+      </div>
 
       <div id="typingIndicator">
         <div id="speakingAvatar">🤖</div>
@@ -4752,6 +4761,9 @@
       <div id="chat-input">
         <input id="userInput" type="text" placeholder="Type a message..." />
         <button id="sendBtn">Send</button>
+      </div>
+      <div class="ai-disclaimer">
+      ⚡ AI Assistant can make mistakes.
       </div>
     </div>
 
@@ -4779,10 +4791,12 @@
 
     <script>
       /* ================================
-       AWS LEX CONFIG
+       DUAL-MODE AI CONFIG (v1 Lex + v2 GenAI RAG)
     ================================ */
-      AWS.config.region = "us-east-1";
+      const V2_RAG_API_URL = "https://rmo8qdex9c.execute-api.us-east-1.amazonaws.com/ask-ai";
+      let currentBotMode = "v2"; // Default: v2 GenAI RAG active on the right
 
+      AWS.config.region = "us-east-1";
       AWS.config.credentials = new AWS.CognitoIdentityCredentials({
         IdentityPoolId: "us-east-1:1ca37299-2f20-46c2-bb43-55cdea8e353d",
       });
@@ -4795,12 +4809,34 @@
       const sessionId = "web-" + Math.random().toString(36).substring(2);
 
       /* ================================
+       MODE SWITCHER (v1 Left | v2 Right)
+    ================================ */
+      function switchBotMode(mode) {
+        currentBotMode = mode;
+        const btnV1 = document.getElementById("btn-mode-v1");
+        const btnV2 = document.getElementById("btn-mode-v2");
+        if (btnV1) btnV1.classList.toggle("active", mode === "v1");
+        if (btnV2) btnV2.classList.toggle("active", mode === "v2");
+
+        const chatBody = document.getElementById("chatBody");
+        if (chatBody) {
+          const msg = document.createElement("div");
+          msg.className = "message bot";
+          msg.innerHTML =
+            mode === "v2"
+              ? "<strong>Bot (v2 GenAI):</strong> ⚡ Switched to <b>v2.0 Serverless GenAI RAG</b>. Ask any open-ended question about Amol's AWS projects, Terraform, or experience!"
+              : "<strong>Bot (v1 Lex):</strong> 🤖 Switched to <b>v1.0 Amazon Lex</b> (Intent-based assistant with interactive cards). Type <b>hello</b> or ask about skills/projects!";
+          chatBody.appendChild(msg);
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }
+      }
+
+      /* ================================
        CHAT TOGGLE
     ================================ */
       function toggleChat() {
         const chat = document.getElementById("chat-widget");
         if (!chat) return;
-
         chat.style.display = chat.style.display === "flex" ? "none" : "flex";
       }
 
@@ -4813,18 +4849,15 @@
        TYPEWRITER EFFECT
     ================================ */
       function typeMessage(text, element) {
-        // Strip HTML tags to get plain text for typing
         const temp = document.createElement("div");
         temp.innerHTML = text;
-        const plainText = temp.innerHTML; // keeps <br> tags
+        const plainText = temp.innerHTML;
         let i = 0;
         let output = "";
         element.innerHTML = "";
 
         const interval = setInterval(() => {
-          // Skip over HTML tags character by character
           if (plainText[i] === "<") {
-            // Find the closing > and add the whole tag at once
             const closeTag = plainText.indexOf(">", i);
             output += plainText.substring(i, closeTag + 1);
             i = closeTag + 1;
@@ -4836,27 +4869,21 @@
           if (i >= plainText.length) {
             clearInterval(interval);
           }
-        }, 25);
+        }, 20);
       }
 
       /* ================================
-       SEND MESSAGE TO LEX
+       FORMAT MARKDOWN TO CLEAN HTML
     ================================ */
-      function getDelay(messages, currentIndex) {
-        let delay = 0;
-        for (let i = 0; i < currentIndex; i++) {
-          const msg = messages[i];
-          if (msg.contentType === "PlainText") {
-            // 30ms per character (matches your typewriter speed) + 500ms buffer
-            delay += msg.content.length * 600 + 10000;
-          } else {
-            // Cards appear instantly so just small gap
-            delay += 11000;
-          }
-        }
-        return delay;
+      function formatGenAIResponse(rawText) {
+        return rawText
+          .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+          .replace(/\n/g, "<br>");
       }
 
+      /* ================================
+       SEND MESSAGE (DUAL ROUTER: v2 GenAI RAG & v1 Lex)
+    ================================ */
       function sendMessage(textOverride = null) {
         const input = document.getElementById("userInput");
         const chatBody = document.getElementById("chatBody");
@@ -4867,15 +4894,55 @@
 
         // USER MESSAGE
         chatBody.innerHTML += `
-    <div class="message user">
-      <strong>You:</strong> ${text}
-    </div>
-  `;
+          <div class="message user">
+            <strong>You:</strong> ${text}
+          </div>
+        `;
 
         input.value = "";
         chatBody.scrollTop = chatBody.scrollHeight;
         typingIndicator.style.display = "block";
 
+        // ==========================================
+        // ROUTE A: v2.0 SERVERLESS GENAI RAG
+        // ==========================================
+        if (currentBotMode === "v2") {
+          fetch(V2_RAG_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: text }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              typingIndicator.style.display = "none";
+              const botMsg = document.createElement("div");
+              botMsg.className = "message bot";
+              chatBody.appendChild(botMsg);
+
+              const replyText =
+                data.answer ||
+                data.error ||
+                "Unable to process your request right now.";
+              const formatted =
+                "<strong>Bot:</strong> " + formatGenAIResponse(replyText);
+
+              typeMessage(formatted, botMsg);
+              chatBody.scrollTop = chatBody.scrollHeight;
+            })
+            .catch((err) => {
+              console.error("v2 GenAI Error:", err);
+              typingIndicator.style.display = "none";
+              chatBody.innerHTML += `
+                <div class="message bot"><strong>Bot:</strong> Connection error. Please try again.</div>
+              `;
+              chatBody.scrollTop = chatBody.scrollHeight;
+            });
+          return;
+        }
+
+        // ==========================================
+        // ROUTE B: v1.0 AMAZON LEX (ORIGINAL CODE)
+        // ==========================================
         const params = {
           botId: "GFD8WPUDUG",
           botAliasId: "GBTBKFPKL1",
@@ -4890,14 +4957,12 @@
           if (err) {
             console.error(err);
             chatBody.innerHTML += `
-        <div class="message bot">Bot: Server error.</div>
-      `;
+              <div class="message bot">Bot: Server error.</div>
+            `;
             return;
           }
 
           if (!data.messages) return;
-          // Calculate smart delay based on actual typing time
-          // Smart delay based on typing time
           let cumulativeDelay = 0;
 
           data.messages.forEach((msg) => {
@@ -4920,7 +4985,6 @@
                   "<strong>Bot:</strong> " + msg.content.replace(/\n/g, "<br>");
                 typeMessage(formatted, botMsg);
 
-                // Auto close chat after goodbye
                 if (msg.content.includes("Thank you for visiting")) {
                   setTimeout(() => {
                     document.getElementById("chat-widget").style.display =
@@ -4931,7 +4995,7 @@
 
               /* -------- CARDS -------- */
               if (msg.contentType === "ImageResponseCard") {
-                botMsg.className = "message bot card-wrap"; // ✅ slide-in on cards
+                botMsg.className = "message bot card-wrap";
                 const card = msg.imageResponseCard;
 
                 const title = document.createElement("div");

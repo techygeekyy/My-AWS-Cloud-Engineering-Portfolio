@@ -5837,3 +5837,45 @@ body {
   }
 }
 
+/* For GenAI_RAG V2 */
+
+.ai-mode-bar {
+  display: flex;
+  background: rgba(15, 23, 42, 0.25);
+  padding: 4px;
+  gap: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.mode-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.ai-disclaimer {
+  font-size: 11px;
+  text-align: center;
+  color: #94a3b8;
+  padding: 5px 10px 8px;
+  background: rgba(15, 23, 42, 0.04);
+  line-height: 1.3;
+}

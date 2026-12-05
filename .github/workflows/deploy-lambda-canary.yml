@@ -1,0 +1,87 @@
+name: Deploy Lambda with Canary & Auto-Rollback
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+
+permissions:
+  id-token: write   # GitHub को OIDC टोकन बनाने की अनुमति देता है
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  FUNCTION_NAME: PortfolioGenAIRAG
+  ALIAS_NAME: live
+  CODEDEPLOY_APP: PortfolioGenAIRAG-App
+  CODEDEPLOY_DG: PortfolioGenAIRAG-Canary-DG
+
+jobs:
+  deploy-canary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials via OIDC (Zero Secrets!)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::723913710004:role/GitHubActionsLambdaCanaryRole
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Package and Publish New Lambda Version
+        id: publish
+        run: |
+          cd backend
+          zip -r ../function.zip .
+          cd ..
+
+          # 1. $LATEST अपडेट करो
+          aws lambda update-function-code \
+            --function-name $FUNCTION_NAME \
+            --zip-file fileb://function.zip
+
+          aws lambda wait function-updated --function-name $FUNCTION_NAME
+
+          # 2. नया Immutable Version पब्लिश करो
+          NEW_VERSION=$(aws lambda publish-version \
+            --function-name $FUNCTION_NAME \
+            --query 'Version' --output text)
+
+          # 3. अभी live Alias जिस वर्ज़न पर चल रहा है, उसे निकालो
+          CURRENT_VERSION=$(aws lambda get-alias \
+            --function-name $FUNCTION_NAME \
+            --name $ALIAS_NAME \
+            --query 'FunctionVersion' --output text)
+
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+
+      - name: Trigger AWS CodeDeploy Canary Shift (10% -> 100%)
+        run: |
+          cat <<EOF > appspec.json
+          {
+            "version": 0.0,
+            "Resources": [
+              {
+                "myLambdaFunction": {
+                  "Type": "AWS::Lambda::Function",
+                  "Properties": {
+                    "Name": "$FUNCTION_NAME",
+                    "Alias": "$ALIAS_NAME",
+                    "CurrentVersion": "${{ steps.publish.outputs.current_version }}",
+                    "TargetVersion": "${{ steps.publish.outputs.new_version }}"
+                  }
+                }
+              }
+            ]
+          }
+          EOF
+
+          APPSPEC_CONTENT=$(jq -c . appspec.json)
+          aws deploy create-deployment \
+            --application-name $CODEDEPLOY_APP \
+            --deployment-group-name $CODEDEPLOY_DG \
+            --revision "{\"revisionType\":\"AppSpecContent\",\"appSpecContent\":{\"content\":$(echo "$APPSPEC_CONTENT" | jq -Rs .)}}"
