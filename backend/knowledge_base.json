@@ -1,0 +1,148 @@
+[
+  {
+    "id": "profile_summary",
+    "category": "About Amol Raut & Experience",
+    "keywords": ["who", "amol", "about", "experience", "background", "summary", "location", "nagpur", "notice period", "join", "role"],
+    "content": "Amol Raut is a Cloud & DevOps Engineer based in Nagpur, India, with 8 years of total professional experience, including 6 years as an IT System Administrator handling server infrastructure, networking, and troubleshooting. He specializes in AWS Cloud Architecture, Infrastructure as Code (Terraform), Containers (Docker & Kubernetes), CI/CD automation, and Serverless applications. He is an immediate joiner open to remote, hybrid, or onsite Cloud Engineer, DevOps Engineer, and AWS Solutions Architect roles."
+  },
+  {
+    "id": "technical_skills",
+    "category": "Core Technical Skills",
+    "keywords": ["skills", "tech stack", "aws", "tools", "terraform", "docker", "kubernetes", "python", "linux", "ci/cd", "scripting"],
+    "content": "AWS Services: EC2, VPC, S3, CloudFront, Route 53, Lambda, API Gateway, DynamoDB, RDS (MySQL/MariaDB), IAM, Amazon Lex, SES, SNS, CloudWatch, CodePipeline, Systems Manager (SSM). DevOps & IaC: Terraform (Modules, S3 Remote State, DynamoDB Locking), Docker, Docker Compose, Kubernetes, GitHub Actions. OS & Web Servers: Linux (Ubuntu), Windows Server (Active Directory, IIS), Nginx, Apache. Programming & Scripting: Python (Boto3), Bash, PowerShell, SQL."
+  },
+
+  {
+    "id": "flagship_genai_rag_v2",
+    "category": "Latest Flagship Upgrade (v2.0): Enterprise GenAI RAG Portfolio Assistant (Zero-Cost Serverless)",
+    "keywords": [
+      "latest", "new", "flagship", "v2", "v2.0", "genai", "rag", "retrieval augmented generation",
+      "llm", "llmops", "groq", "llama", "gemini", "dual mode", "upgrade", "zero cost",
+      "knowledge base", "hallucination", "guardrails", "prompt engineering", "architecture"
+    ],
+    "content": "Latest Flagship Upgrade (v2.0 - Enterprise GenAI RAG Portfolio Assistant): Upgraded the portfolio's conversational AI from a rule-based Amazon Lex intent bot (v1) to a Dual-Mode Serverless GenAI RAG architecture (v2) while maintaining a strict ₹0 (zero-cost) cloud bill. Instead of expensive vector databases like OpenSearch Serverless, engineered a lightweight in-memory JSON Knowledge Base chunking system inside a Python 3.12 AWS Lambda function behind Amazon API Gateway (HTTP API), paired with free-tier LLM inference (Groq Llama 3.3 70B / Gemini) and strict system prompt guardrails to prevent hallucinations. Implemented a live UI toggle allowing recruiters to switch seamlessly between v1 (Amazon Lex) and v2 (GenAI RAG) in real time, backed by CloudWatch Logs Insights, Metric Filters, and SNS visitor alerting."
+  },
+
+  {
+    "id": "project_01_ai_serverless_web_platform",
+    "category": "Project 01: AI-Powered Serverless Web Platform with CI/CD & Intelligent ChatBot (Amazon Lex v1 + GenAI RAG v2)",
+    "keywords": [
+      "project 01", "project 1", "ai chatbot", "amazon lex", "genai", "rag", "codepipeline",
+      "github", "ci/cd", "cloudfront", "oac", "origin access control", "s3", "lambda",
+      "python", "api gateway", "dynamodb", "cloudwatch", "sns", "ses", "serverless portfolio"
+    ],
+    "content": "Project 01 (AI-Powered Serverless Web Platform with CI/CD & Intelligent ChatBot): Designed and deployed a fully automated, zero-cost, event-driven serverless web platform on AWS. Hosted static frontend files (HTML, CSS, JS) inside a private Amazon S3 bucket with public access completely blocked, delivered globally over HTTPS via Amazon CloudFront protected by Origin Access Control (OAC). Automated continuous deployment using GitHub integrated with AWS CodePipeline so code pushes automatically deploy to S3 without manual intervention. Built a Dual-Mode AI Assistant: v1 powered by Amazon Lex (intent-based conversational AI) and v2 upgraded to a Serverless GenAI RAG Assistant (Python AWS Lambda + API Gateway + Knowledge Base JSON + LLM inference). Handled contact form submissions via REST API Gateway, Python Lambda, Amazon DynamoDB storage, and Amazon SES email notifications, backed by real-time CloudWatch Logs Insights, Metric Filters, Alarms, and SNS email alerts. Enforced least-privilege IAM policies across all services."
+  },
+
+  {
+    "id": "project_02_secure_resume_delivery",
+    "category": "Project 02: Secure Resume Delivery Platform with Time-Limited Access",
+    "keywords": [
+      "project 02", "project 2", "resume", "resume delivery", "pre-signed url", "presigned url",
+      "48 hours", "48-hour", "s3", "private bucket", "zero-trust", "recaptcha", "bot protection",
+      "lambda", "boto3", "dynamodb", "ses", "sns", "api gateway", "iam", "least privilege"
+    ],
+    "content": "Project 02 (Secure Resume Delivery Platform with Time-Limited Access): Engineered a zero-trust, serverless document sharing system on AWS so recruiters can request Amol's resume without exposing the file publicly in S3. Protected the HTTPS REST API (API Gateway) with Google reCAPTCHA v2 to block automated bots. Upon submission, a Python (Boto3) AWS Lambda function validates the request, logs recruiter metadata and timestamps in Amazon DynamoDB for audit tracking, generates a time-limited S3 Pre-Signed URL expiring automatically in 48 hours from a private S3 bucket, emails the temporary link to the recruiter via Amazon SES, and sends real-time admin alerts via Amazon SNS. Enforced least-privilege IAM policies and verified 48-hour URL expiration, DynamoDB audit logs, SES delivery, and zero public S3 access."
+  },
+
+  {
+    "id": "project_03_serverless_lead_management",
+    "category": "Project 03: Enterprise Serverless Lead Management Platform",
+    "keywords": [
+      "project 03", "project 3", "lead management", "serverless", "api gateway",
+      "lambda", "python", "dynamodb", "ses", "amazon ses", "rest api", "https",
+      "form submission", "email notification", "nosql", "cloudwatch", "iam", "postman"
+    ],
+    "content": "Project 03 (Enterprise Serverless Lead Management Platform): Built a fully managed, zero-server backend automation platform on AWS to capture, validate, store, and notify website form submissions. Exposed an HTTPS-enforced REST API via Amazon API Gateway integrated with a Python AWS Lambda function that validates incoming JSON payloads, persists structured lead records in Amazon DynamoDB (multi-AZ NoSQL), and triggers automated confirmation and admin alert emails via Amazon SES. Secured service-to-service communication using least-privilege IAM roles and monitored execution logs via CloudWatch. Validated API endpoints with Postman, verified DynamoDB item writes, and confirmed reliable SES email delivery."
+  },
+
+  {
+    "id": "project_04_terraform_cloud_ha_infra",
+    "category": "Project 04: Automated Highly Available Web Infrastructure using Terraform Cloud & AWS",
+    "keywords": [
+      "project 04", "project 4", "terraform", "terraform cloud", "iac", "infrastructure as code",
+      "high availability", "multi-az", "vpc", "alb", "application load balancer", "asg",
+      "auto scaling", "modules", "state management", "ec2", "security group", "automation"
+    ],
+    "content": "Project 04 (Automated Highly Available Web Infrastructure using Terraform Cloud & AWS): Automated the provisioning of a fault-tolerant, multi-AZ web infrastructure on AWS using modular Terraform and Terraform Cloud for remote state management and version-controlled IaC workflows. Deployed a custom VPC, public subnets connected to an Internet Gateway, least-privilege Security Groups, a Layer 7 Application Load Balancer (ALB) with health checks, and an Auto Scaling Group (ASG) managing Apache/NGINX Linux EC2 instances. Validated Terraform initialization and automated provisioning, ALB traffic distribution across Availability Zones, and dynamic Auto Scaling behavior under simulated load."
+  },
+
+  {
+    "id": "project_05_smart_static_website_cdn",
+    "category": "Project 05: Smart-Static Website - Secure Global Content Delivery With Proactive Alerting",
+    "keywords": [
+      "project 05", "project 5", "smart-static", "static website", "s3", "amazon s3",
+      "cloudfront", "cdn", "origin access control", "oac", "cloudwatch", "sns",
+      "codepipeline", "bucket policy", "https", "edge locations", "serverless hosting"
+    ],
+    "content": "Project 05 (Smart-Static Website: Secure Global Content Delivery With Proactive Alerting): Built a serverless, globally distributed static website hosted on Amazon S3 (ap-south-1) and delivered via Amazon CloudFront CDN edge locations over HTTPS. Secured the S3 origin using Origin Access Control (OAC) and restrictive Bucket Policies so content is served exclusively through CloudFront with zero direct public S3 bucket access. Integrated CloudWatch and SNS for proactive alerting alongside Git/GitHub and CodePipeline automation. Validated CloudFront caching behavior, low-latency global delivery, and blocked direct S3 endpoint access."
+  },
+
+  {
+    "id": "project_06_alb_auto_scaling",
+    "category": "Project 06: Application Load Balancer with Auto Scaling (Highly Available Web Application)",
+    "keywords": [
+      "project 06", "project 6", "alb", "application load balancer", "elb", "auto scaling",
+      "asg", "target group", "launch template", "high availability", "fault tolerance",
+      "multi-az", "ec2", "private subnet", "health check", "ap-south-1", "scalability"
+    ],
+    "content": "Project 06 (Application Load Balancer with Auto Scaling - Highly Available Web Application): Architected a fault-tolerant, scalable web application across ap-south-1a and ap-south-1b (Mumbai) inside a custom VPC. Deployed an internet-facing Application Load Balancer (ALB) in public subnets (HTTP 80/HTTPS 443) performing health checks and distributing traffic to an Auto Scaling Group (ASG) of Amazon Linux EC2 instances (Apache/NGINX) isolated in private subnets with zero public IPs. Standardized provisioning via EC2 Launch Templates and enforced chained Security Groups (ALB SG allows public web traffic; EC2 SG allows traffic exclusively from ALB SG). Validated ALB DNS routing, simulated traffic spikes to verify scale-out, and tested automatic instance recovery upon termination."
+  },
+
+  {
+    "id": "project_07_rds_private_subnet",
+    "category": "Project 07: Web Application with Amazon RDS in Private Subnet (Secure 2-Tier Architecture)",
+    "keywords": [
+      "project 07", "project 7", "rds", "amazon rds", "mysql", "postgresql", "mariadb",
+      "private subnet", "2-tier", "two-tier", "database", "ec2", "vpc", "security group",
+      "3306", "5432", "ap-south-1", "isolation", "automated backups"
+    ],
+    "content": "Project 07 (Web Application with Amazon RDS in Private Subnet - Secure 2-Tier Architecture): Built a secure two-tier web application architecture in ap-south-1 (Mumbai, AZs ap-south-1a and ap-south-1b) inside a custom VPC. Hosted the EC2 web server (Apache/NGINX) in a public subnet with an Internet Gateway route, while deploying Amazon RDS (MySQL/PostgreSQL) with automated backups inside an isolated private subnet with no public IP. Configured tiered Security Groups where Web SG permits HTTP/HTTPS from the internet and DB SG allows database ports (3306/5432) exclusively from Web SG. Validated EC2-to-RDS database queries, security group isolation, and confirmed zero direct internet reachability to RDS."
+  },
+
+  {
+    "id": "project_08_windows_ad_iis",
+    "category": "Project 08: Windows Server Infrastructure with Active Directory & IIS Web Hosting",
+    "keywords": [
+      "project 08", "project 8", "windows server", "windows server 2019", "windows server 2022",
+      "active directory", "ad ds", "domain controller", "corp.local", "organizational units",
+      "iis", "iis web server", "rdp", "ec2", "ap-south-1", "identity management", "iam"
+    ],
+    "content": "Project 08 (Windows Server Infrastructure with Active Directory & IIS Web Hosting): Deployed an enterprise Windows Server 2019/2022 EC2 instance inside a custom VPC public subnet in ap-south-1 (Mumbai). Configured Active Directory Domain Services (AD DS), promoted the server to a Domain Controller (corp.local), created Organizational Units (OUs) and domain users, and enforced strong password policies for centralized identity management. Installed and configured IIS Web Server to host an HTML/CSS static website accessible over HTTP (80)/HTTPS (443) via public IP/DNS, while restricting RDP (3389) access strictly to trusted IPs through Security Groups. Verified Domain Controller promotion, AD user authentication, and live IIS web hosting."
+  },
+
+  {
+    "id": "project_09_multi_os_ec2_hosting",
+    "category": "Project 09: Multi OS-Platform EC2 Web Hosting (Linux + Windows Servers)",
+    "keywords": [
+      "project 09", "project 9", "multi os", "cross-platform", "ec2", "amazon linux",
+      "windows server", "apache", "nginx", "elastic ip", "public ip", "ssh", "rdp",
+      "security group", "ap-south-1", "web hosting", "hybrid os"
+    ],
+    "content": "Project 09 (Multi OS-Platform EC2 Web Hosting - Linux + Windows Servers): Deployed and managed heterogeneous web hosting infrastructure on AWS EC2 across ap-south-1a and ap-south-1b (Mumbai) using both Amazon Linux (configured with Apache Web Server) and Windows Server (configured with NGINX). Exposed applications publicly via Elastic/Public IPs over HTTP (80) and HTTPS (443), while restricting administrative SSH (22) and RDP (3389) access strictly to trusted IPs via least-privilege Security Groups. Validated independent server operation, Apache and NGINX service health, and public DNS/IP web accessibility."
+  },
+
+  {
+    "id": "project_10_vpc_foundation",
+    "category": "Project 10: VPC with Public & Private Subnets (Production-Ready Design)",
+    "keywords": [
+      "project 10", "vpc", "public subnet", "private subnet", "cidr", "10.0.0.0/16",
+      "internet gateway", "igw", "route table", "security group", "multi-az",
+      "ap-south-1", "bastion", "networking", "traffic flow", "isolation"
+    ],
+    "content": "Project 10 (VPC with Public & Private Subnets - Production-Ready Design): Designed a secure, multi-AZ AWS network architecture in ap-south-1 (Mumbai, AZs ap-south-1a and ap-south-1b) using a custom VPC (CIDR 10.0.0.0/16). Architecture includes Public Subnets (for ALB/Bastion Host) routed to an Internet Gateway (IGW), and Private Subnets (for application/database servers) with no public IPs and no direct inbound or outbound internet route (strict isolation, ready for NAT Gateway). Traffic flows from Users -> IGW -> Public Subnet -> Private Subnet, secured via least-privilege Security Groups acting as instance-level firewalls. Validated public reachability, private instance isolation, and routing rules."
+  },
+
+
+  {
+    "id": "certifications_and_contact",
+    "category": "Contact Details, Email, GitHub, Certifications & CTC",
+    "keywords": [
+      "contact", "email", "mail", "mail id", "email id", "phone", "mobile", "number",
+      "github", "linkedin", "website", "portfolio", "url", "link", "connect", "reach",
+      "certification", "saa", "saa-c03", "solutions architect", "education", "degree",
+      "salary", "ctc", "expected ctc", "ectc", "package"
+    ],
+    "content": "Contact & Social Links for Amol Raut: Email: theamol.raut@gmail.com | GitHub: https://github.com/techygeekyy  | Portfolio Website: https://d2wzfn8f9c4zw5.cloudfront.net/. Recruiters can also use the Contact Form or Download Resume button directly on this page. Education & Certifications: Holds a Bachelor of Arts (BA) degree and is preparing for the AWS Certified Solutions Architect – Associate (SAA-C03) certification. Availability & CTC: Immediate joiner based in Nagpur, India (open to remote, hybrid, or relocation), with an expected compensation of 10–12 LPA."
+  }
+]
