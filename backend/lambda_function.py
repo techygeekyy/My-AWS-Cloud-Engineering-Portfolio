@@ -214,17 +214,10 @@ def lambda_handler(event, context):
 
         relevant_chunks = retrieve_relevant_chunks(question, top_k=4)
 
+        # Smart Fallback: If keyword match misses short queries/typos (e.g. "skill", "contat", "about you"),
+        # pass the core profile/overview chunks so the LLM can still answer naturally!
         if not relevant_chunks:
-            return {
-                "statusCode": 200,
-                "headers": headers,
-                "body": json.dumps(
-                    {
-                        "answer": OUT_OF_SCOPE_REPLY,
-                        "version": "v2.1-canary-auto",
-                    }
-                ),
-            }
+            relevant_chunks = KNOWLEDGE_BASE[:4]
 
         context_text = "\n\n".join(
             [f"[{c['category']}]\n{c['content']}" for c in relevant_chunks]
