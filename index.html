@@ -4848,13 +4848,14 @@
       /* ================================
        TYPEWRITER EFFECT
     ================================ */
-      function typeMessage(text, element) {
+      function typeMessage(text, element, onComplete) {
         const temp = document.createElement("div");
         temp.innerHTML = text;
         const plainText = temp.innerHTML;
         let i = 0;
         let output = "";
         element.innerHTML = "";
+        const chatBox = document.getElementById("chatBody");
 
         const interval = setInterval(() => {
           if (plainText[i] === "<") {
@@ -4866,8 +4867,12 @@
             i++;
           }
           element.innerHTML = output;
+          if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
           if (i >= plainText.length) {
             clearInterval(interval);
+            if (typeof onComplete === "function") {
+              onComplete();
+            }
           }
         }, 20);
       }
@@ -4907,6 +4912,9 @@
         // ROUTE A: v2.0 SERVERLESS GENAI RAG
         // ==========================================
         if (currentBotMode === "v2") {
+          const oldChips = chatBody.querySelector(".v2-quick-chips");
+          if (oldChips) oldChips.remove();
+
           fetch(V2_RAG_API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -4926,7 +4934,10 @@
               const formatted =
                 "<strong>Bot:</strong> " + formatGenAIResponse(replyText);
 
-              typeMessage(formatted, botMsg);
+              // Shows Quick Chips when response is done
+              typeMessage(formatted, botMsg, () => {
+                showV2QuickChips(replyText, text);
+              });
               chatBody.scrollTop = chatBody.scrollHeight;
             })
             .catch((err) => {
@@ -5033,6 +5044,102 @@
             }, thisDelay);
           });
         });
+      }
+
+      // ==========================================
+      // v2.0 DYNAMIC CONTEXT-AWARE QUICK CHIPS (ALL 10 PROJECTS)
+      // ==========================================
+      const clickedChipHistory = new Set();
+
+      const PORTFOLIO_TOPIC_POOL = [
+        "Latest GenAI RAG & Canary CI/CD",
+        "Project 01: AI Serverless Platform & Lex",
+        "Project 02: Secure Resume Delivery",
+        "Project 03: Serverless Lead Management",
+        "Project 04: Terraform Cloud & AWS HA",
+        "Project 05: Smart-Static S3 & CloudFront",
+        "Project 06: ALB & Auto Scaling",
+        "Project 07: 2-Tier Web App & Private RDS",
+        "Project 08: Windows Server AD & IIS",
+        "Project 09: Multi-OS EC2 (Linux + Windows)",
+        "Project 10: Production VPC Architecture",
+        "All 10 Projects Overview",
+        "8 Yrs IT & Cloud Experience",
+        "Core AWS & DevOps Skills",
+        "Contact Amol"
+      ];
+
+      function showV2QuickChips(replyText, lastQuestion = "") {
+        const chatBox = document.getElementById("chatBody");
+        if (!chatBox) return;
+
+        const oldChips = chatBox.querySelector(".v2-quick-chips");
+        if (oldChips) oldChips.remove();
+
+        if (lastQuestion) {
+          clickedChipHistory.add(lastQuestion.toLowerCase().trim());
+        }
+
+        const r = replyText.toLowerCase();
+        const q = lastQuestion.toLowerCase();
+        let priorityChips = [];
+
+        if (q.includes("01") || r.includes("lex")) {
+          priorityChips = ["Latest GenAI RAG & Canary CI/CD", "Project 02: Secure Resume Delivery"];
+        } else if (q.includes("02") || r.includes("resume delivery")) {
+          priorityChips = ["Project 03: Serverless Lead Management", "Project 05: Smart-Static S3 & CloudFront"];
+        } else if (q.includes("03") || r.includes("lead")) {
+          priorityChips = ["Project 04: Terraform Cloud & AWS HA", "Project 01: AI Serverless Platform & Lex"];
+        } else if (q.includes("04") || r.includes("terraform")) {
+          priorityChips = ["Project 06: ALB & Auto Scaling", "Project 10: Production VPC Architecture"];
+        } else if (q.includes("05") || r.includes("smart-static")) {
+          priorityChips = ["Project 02: Secure Resume Delivery", "Latest GenAI RAG & Canary CI/CD"];
+        } else if (q.includes("06") || r.includes("auto scaling")) {
+          priorityChips = ["Project 07: 2-Tier Web App & Private RDS", "Project 04: Terraform Cloud & AWS HA"];
+        } else if (q.includes("07") || r.includes("rds")) {
+          priorityChips = ["Project 10: Production VPC Architecture", "Project 06: ALB & Auto Scaling"];
+        } else if (q.includes("08") || r.includes("active directory")) {
+          priorityChips = ["Project 09: Multi-OS EC2 (Linux + Windows)", "8 Yrs IT & Cloud Experience"];
+        } else if (q.includes("09") || r.includes("multi-os")) {
+          priorityChips = ["Project 08: Windows Server AD & IIS", "Project 10: Production VPC Architecture"];
+        } else if (q.includes("10") || r.includes("vpc")) {
+          priorityChips = ["Project 07: 2-Tier Web App & Private RDS", "Project 04: Terraform Cloud & AWS HA"];
+        } else if (q.includes("canary") || q.includes("rag") || r.includes("canary")) {
+          priorityChips = ["Project 01: AI Serverless Platform & Lex", "Project 04: Terraform Cloud & AWS HA"];
+        } else if (q.includes("skill") || q.includes("experience")) {
+          priorityChips = ["All 10 Projects Overview", "Latest GenAI RAG & Canary CI/CD"];
+        }
+
+        const remainingPool = PORTFOLIO_TOPIC_POOL.filter(
+          (topic) =>
+            !clickedChipHistory.has(topic.toLowerCase()) &&
+            !priorityChips.includes(topic)
+        );
+
+        const finalPool =
+          priorityChips.concat(remainingPool).length >= 3
+            ? priorityChips.concat(remainingPool)
+            : PORTFOLIO_TOPIC_POOL.filter((t) => t.toLowerCase() !== q);
+
+        const suggestions = finalPool.slice(0, 3);
+
+        const container = document.createElement("div");
+        container.className = "v2-quick-chips";
+
+        suggestions.forEach((chipText) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "v2-chip-btn";
+          btn.textContent = chipText;
+          btn.onclick = () => {
+            container.remove();
+            sendMessage(chipText);
+          };
+          container.appendChild(btn);
+        });
+
+        chatBox.appendChild(container);
+        chatBox.scrollTop = chatBox.scrollHeight;
       }
 
       /* ================================

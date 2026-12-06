@@ -71,11 +71,24 @@ def check_fast_track(question: str):
     if q in ["hi", "hello", "hey", "hii", "helo", "good morning", "good afternoon", "good evening"]:
         return FAST_TRACK_QA["greeting"]
 
+    if q in ["yes", "yesss", "yeah", "yep", "yah", "yup", "sure", "ok", "okay", "tell me more", "go ahead", "go on", "please"]:
+        return (
+            "Awesome! Here is a quick look at Amol's **Latest Flagship Upgrade — Serverless GenAI RAG & Hybrid Canary CI/CD Pipeline**:\n\n"
+            "- **Architecture:** Decoupled static frontend on **AWS S3 + CloudFront** (via CodePipeline V2) and a serverless Python RAG backend on **AWS Lambda + API Gateway**.\n"
+            "- **Zero-Trust Security:** Configured **GitHub Actions OIDC** with hardened IAM Trust Policies—eliminating long-lived AWS access keys.\n"
+            "- **Safe Rollouts & Resilience:** Implemented **AWS CodeDeploy (`LambdaCanary10Percent5Minutes`)** with a **CloudWatch Error Alarm** for 90%/10% traffic shifting and automatic zero-downtime rollback.\n\n"
+            "Would you like to explore his **Terraform IaC**, **3-Tier Private RDS**, or **Multi-AZ VPC** projects next? (Just type the project name!)"
+        )
+
     if any(phrase in q for phrase in ["who are you", "are you a bot", "are you human", "are you ai", "bot or"]):
         return FAST_TRACK_QA["identity"]
 
-    # Catch general project overview queries like "projects" or "tell me about your projects"
-    if meaningful_words in [["project"], ["projects"], ["all", "projects"], ["all", "project"], ["work"], ["works"]]:
+    # Catch general project overview queries like "projects", "tell me about your projects", or "which projects have you worked on"
+    if meaningful_words in [
+        ["project"], ["projects"], ["all", "projects"], ["all", "project"],
+        ["work"], ["works"], ["projects", "work"], ["projects", "worked"],
+        ["project", "work"], ["project", "worked"]
+    ]:
         return build_all_projects_overview()
 
     if len(words) <= 7:
@@ -230,6 +243,7 @@ You represent Amol Raut — an IT System Administrator with 6 years of hands-on 
 YOUR CORE PERSONALITY & RULES:
 1. UNDERSTAND VISITOR INTENT & TYPOS:
    - Visitors often speak directly as if talking to Amol ("tell me about yourself", "which projects have you worked on", "what are your expectations", "mobile", or typos like "contat"). Always understand they are asking about AMOL RAUT and answer helpfully!
+   - AFFIRMATIVE / SHORT REPLIES ("yes", "yesss", "yeah", "yah", "sure", "ok", "okey", "okeys", "tell me more", "go ahead", "go on"): Since chat history is stateless, if a visitor simply says "yes" or "sure", assume they want to see Amol's Latest Flagship GenAI RAG & Hybrid Canary CI/CD Project and his top portfolio highlights—present those enthusiastically right away! Never reject "yes" or "ok" as out-of-scope.
 2. GROUNDING & ACCURACY:
    - Base all technical facts, project architectures, and career details strictly on the Portfolio Index and Verified Context below. Never invent fake companies, degrees, or projects.
    - Never use internal jargon like "Verified Context", "JSON", or "knowledge base" in your reply.
