@@ -14,10 +14,53 @@ MODELS_CASCADE = [
 ]
 
 STOP_WORDS = {
-    "the", "is", "are", "was", "were", "what", "who", "where", "when", "why", "how",
-    "can", "you", "your", "his", "her", "him", "tell", "me", "about", "please", "give",
-    "for", "and", "with", "that", "this", "from", "have", "has", "had", "not", "but",
-    "let", "lets", "want", "need", "some", "any", "into", "out", "now", "get", "see", "tonight", "show", "list"
+    "the",
+    "is",
+    "are",
+    "was",
+    "were",
+    "what",
+    "who",
+    "where",
+    "when",
+    "why",
+    "how",
+    "can",
+    "you",
+    "your",
+    "his",
+    "her",
+    "him",
+    "tell",
+    "me",
+    "about",
+    "please",
+    "give",
+    "for",
+    "and",
+    "with",
+    "that",
+    "this",
+    "from",
+    "have",
+    "has",
+    "had",
+    "not",
+    "but",
+    "let",
+    "lets",
+    "want",
+    "need",
+    "some",
+    "any",
+    "into",
+    "out",
+    "now",
+    "get",
+    "see",
+    "tonight",
+    "show",
+    "list",
 }
 
 OUT_OF_SCOPE_REPLY = (
@@ -50,6 +93,7 @@ FAST_TRACK_QA = {
     ),
 }
 
+
 def build_all_projects_overview() -> str:
     """Builds a clean, structured list of all projects directly from knowledge_base.json."""
     lines = ["Here is an overview of **Amol Raut's Cloud, DevOps & GenAI Projects**:\n"]
@@ -68,10 +112,33 @@ def check_fast_track(question: str):
     words = q.split()
     meaningful_words = [w for w in words if w not in STOP_WORDS]
 
-    if q in ["hi", "hello", "hey", "hii", "helo", "good morning", "good afternoon", "good evening"]:
+    if q in [
+        "hi",
+        "hello",
+        "hey",
+        "hii",
+        "helo",
+        "good morning",
+        "good afternoon",
+        "good evening",
+    ]:
         return FAST_TRACK_QA["greeting"]
 
-    if q in ["yes", "yesss", "yeah", "yep", "yah", "yup", "sure", "ok", "okay", "tell me more", "go ahead", "go on", "please"]:
+    if q in [
+        "yes",
+        "yesss",
+        "yeah",
+        "yep",
+        "yah",
+        "yup",
+        "sure",
+        "ok",
+        "okay",
+        "tell me more",
+        "go ahead",
+        "go on",
+        "please",
+    ]:
         return (
             "Awesome! Here is a quick look at Amol's **Latest Flagship Upgrade — Serverless GenAI RAG & Hybrid Canary CI/CD Pipeline**:\n\n"
             "- **Architecture:** Decoupled static frontend on **AWS S3 + CloudFront** (via CodePipeline V2) and a serverless Python RAG backend on **AWS Lambda + API Gateway**.\n"
@@ -80,14 +147,30 @@ def check_fast_track(question: str):
             "Would you like to explore his **Terraform IaC**, **3-Tier Private RDS**, or **Multi-AZ VPC** projects next? (Just type the project name!)"
         )
 
-    if any(phrase in q for phrase in ["who are you", "are you a bot", "are you human", "are you ai", "bot or"]):
+    if any(
+        phrase in q
+        for phrase in [
+            "who are you",
+            "are you a bot",
+            "are you human",
+            "are you ai",
+            "bot or",
+        ]
+    ):
         return FAST_TRACK_QA["identity"]
 
     # Catch general project overview queries like "projects", "tell me about your projects", or "which projects have you worked on"
     if meaningful_words in [
-        ["project"], ["projects"], ["all", "projects"], ["all", "project"],
-        ["work"], ["works"], ["projects", "work"], ["projects", "worked"],
-        ["project", "work"], ["project", "worked"]
+        ["project"],
+        ["projects"],
+        ["all", "projects"],
+        ["all", "project"],
+        ["work"],
+        ["works"],
+        ["projects", "work"],
+        ["projects", "worked"],
+        ["project", "work"],
+        ["project", "worked"],
     ]:
         return build_all_projects_overview()
 
@@ -98,7 +181,9 @@ def check_fast_track(question: str):
             return FAST_TRACK_QA["notice"]
         if any(w in words for w in ["location", "city", "where", "live", "based"]):
             return FAST_TRACK_QA["location"]
-        if any(w in words for w in ["ctc", "ectc", "salary", "package", "compensation"]):
+        if any(
+            w in words for w in ["ctc", "ectc", "salary", "package", "compensation"]
+        ):
             return FAST_TRACK_QA["ctc"]
     return None
 
@@ -117,7 +202,19 @@ def retrieve_relevant_chunks(question: str, top_k: int = 4) -> list:
     scored_chunks = []
     is_general_or_latest = any(
         term in words
-        for term in ["latest", "advance", "advanced", "new", "flagship", "all", "projects", "project", "best", "recent", "v2"]
+        for term in [
+            "latest",
+            "advance",
+            "advanced",
+            "new",
+            "flagship",
+            "all",
+            "projects",
+            "project",
+            "best",
+            "recent",
+            "v2",
+        ]
     )
 
     for chunk in KNOWLEDGE_BASE:
@@ -125,8 +222,12 @@ def retrieve_relevant_chunks(question: str, top_k: int = 4) -> list:
         chunk_id = chunk.get("id", "").lower()
         keywords = [kw.lower() for kw in chunk.get("keywords", [])]
         kw_tokens = set(re.findall(r"\b[a-z0-9\-\.]+\b", " ".join(keywords)))
-        category_tokens = set(re.findall(r"\b[a-z0-9\-\.]+\b", chunk.get("category", "").lower()))
-        content_tokens = set(re.findall(r"\b[a-z0-9\-\.]+\b", chunk.get("content", "").lower()))
+        category_tokens = set(
+            re.findall(r"\b[a-z0-9\-\.]+\b", chunk.get("category", "").lower())
+        )
+        content_tokens = set(
+            re.findall(r"\b[a-z0-9\-\.]+\b", chunk.get("content", "").lower())
+        )
 
         for word in words:
             if word in kw_tokens:
@@ -136,7 +237,11 @@ def retrieve_relevant_chunks(question: str, top_k: int = 4) -> list:
             elif word in content_tokens:
                 score += 1
 
-        if score >= 3 and is_general_or_latest and ("flagship" in chunk_id or "project_01" in chunk_id):
+        if (
+            score >= 3
+            and is_general_or_latest
+            and ("flagship" in chunk_id or "project_01" in chunk_id)
+        ):
             score += 6
 
         if score >= 3:
@@ -156,9 +261,13 @@ def build_local_rag_fallback(question: str, relevant_chunks: list) -> str:
 
     top_chunk = relevant_chunks[0]
     response_parts = [f"**{top_chunk['category']}**\n{top_chunk['content']}"]
-    if len(relevant_chunks) > 1 and any(w in q_lower for w in ["detail", "explain", "more", "architecture", "skills"]):
+    if len(relevant_chunks) > 1 and any(
+        w in q_lower for w in ["detail", "explain", "more", "architecture", "skills"]
+    ):
         second = relevant_chunks[1]
-        response_parts.append(f"\n**Related Highlight — {second['category']}:**\n{second['content']}")
+        response_parts.append(
+            f"\n**Related Highlight — {second['category']}:**\n{second['content']}"
+        )
     return "\n".join(response_parts)
 
 
@@ -206,10 +315,9 @@ def lambda_handler(event, context):
         "Access-Control-Allow-Methods": "OPTIONS,POST",
     }
 
-    http_method = (
-        event.get("requestContext", {}).get("http", {}).get("method")
-        or event.get("httpMethod", "")
-    )
+    http_method = event.get("requestContext", {}).get("http", {}).get(
+        "method"
+    ) or event.get("httpMethod", "")
     if http_method == "OPTIONS":
         return {"statusCode": 200, "headers": headers, "body": ""}
 
@@ -233,7 +341,9 @@ def lambda_handler(event, context):
             return {
                 "statusCode": 200,
                 "headers": headers,
-                "body": json.dumps({"answer": fast_answer, "version": "v2.1-canary-auto"}),
+                "body": json.dumps(
+                    {"answer": fast_answer, "version": "v2.1-canary-auto"}
+                ),
             }
 
         relevant_chunks = retrieve_relevant_chunks(question, top_k=4)
@@ -291,8 +401,6 @@ USER QUESTION:
 
         if not answer:
             answer = build_local_rag_fallback(question, relevant_chunks)
-
-            
 
         return {
             "statusCode": 200,

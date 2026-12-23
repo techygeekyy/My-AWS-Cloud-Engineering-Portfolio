@@ -114,7 +114,7 @@
             <p style="font-size: 1.5rem">
               Expertise in:
               <span class="typed"
-                data-typed-items="AWS Cloud Architecture, Terraform (IaC), Serverless Lambda, Amazon Lex, GenAI RAG, CI/CD Pipeline, GitHub Actions, CodePipeline, Docker, Kubernetes, Prometheus, Grafana, Linux, IT System Admin"></span><span
+                data-typed-items="AWS Cloud Architecture, Terraform (IaC), Serverless Lambda, Amazon Lex, GenAI RAG, Agentic AI, CI/CD Pipeline, GitHub Actions, CodePipeline, Docker, Kubernetes, Prometheus, Grafana, Linux, IT System Admin"></span><span
                 class="typed-cursor" aria-hidden="true"></span>
             </p>
           </div>
@@ -2997,17 +2997,22 @@
     <div class="ai-mode-bar" style="display: flex; gap: 4px; padding: 6px 8px;">
       <button id="btn-mode-v1" class="mode-btn" onclick="switchBotMode('v1')"
         style="flex: 1; font-size: 11px; padding: 6px 4px;">
-        🤖 v1: Lex
+        v1:Lex
       </button>
       <button id="btn-mode-v2" class="mode-btn" onclick="switchBotMode('v2')"
         style="flex: 1; font-size: 11px; padding: 6px 4px;">
-        ⚡ v2: GenAI RAG
+        v2:RAG
       </button>
-      <button id="btn-mode-v3" class="mode-btn active" onclick="switchBotMode('v3')"
+      <button id="btn-mode-v3" class="mode-btn" onclick="switchBotMode('v3')"
         style="flex: 1; font-size: 11px; padding: 6px 4px;">
-        🔀 v3: Hybrid
+        v3:Hybrid
+      </button>
+      <button id="btn-mode-v4" class="mode-btn active" onclick="switchBotMode('v4')"
+        style="flex: 1; font-size: 11px; padding: 6px 4px;">
+        v4:Agentic
       </button>
     </div>
+
 
     <div id="typingIndicator">
       <div id="speakingAvatar">🤖</div>
@@ -3042,7 +3047,8 @@
      DUAL-MODE AI CONFIG (v1 Lex + v2 GenAI RAG)
   ================================ */
     const V2_RAG_API_URL = "https://rmo8qdex9c.execute-api.us-east-1.amazonaws.com/ask-ai";
-    let currentBotMode = "v3"; // Default: v2 GenAI RAG active on the right
+    const V4_AGENT_API_URL = "https://10f1onllhh.execute-api.us-east-1.amazonaws.com/agent";
+    let currentBotMode = "v4"; // Default: v4 GenAI RAG active on the right
 
     AWS.config.region = "us-east-1";
     AWS.config.credentials = new AWS.CognitoIdentityCredentials({
@@ -3057,18 +3063,20 @@
     const sessionId = "web-" + Math.random().toString(36).substring(2);
 
     /* ================================
-     MODE SWITCHER (v1 Left | v2 Right)
-  ================================ */
+   MODE SWITCHER (v1 | v2 | v3 | v4)
+================================ */
     function switchBotMode(mode) {
       currentBotMode = mode;
 
       const btnV1 = document.getElementById("btn-mode-v1");
       const btnV2 = document.getElementById("btn-mode-v2");
       const btnV3 = document.getElementById("btn-mode-v3");
+      const btnV4 = document.getElementById("btn-mode-v4");
 
       if (btnV1) btnV1.classList.remove("active");
       if (btnV2) btnV2.classList.remove("active");
       if (btnV3) btnV3.classList.remove("active");
+      if (btnV4) btnV4.classList.remove("active");
 
       const activeBtn = document.getElementById(`btn-mode-${mode}`);
       if (activeBtn) activeBtn.classList.add("active");
@@ -3082,6 +3090,9 @@
           modeText = "⚡ Switched to <b>v2.0: GenAI RAG</b> (Gemini Flash + Knowledge Base)";
         } else if (mode === "v3") {
           modeText = "🔀 Switched to <b>v3.0: Hybrid Mode</b> (Lex first → Gemini RAG Fallback)";
+        } else if (mode === "v4") {
+          modeText =
+            "🤖 <b>v4.0 Agentic AI Mode Active!</b><br/>I can schedule interviews with Amol or run live IT Helpdesk automation demos using DynamoDB &amp; Amazon SES. Click an option below:";
         }
 
         const notice = document.createElement("div");
@@ -3091,9 +3102,12 @@
         notice.innerHTML = modeText;
         chatBody.appendChild(notice);
         chatBody.scrollTop = chatBody.scrollHeight;
+
+        if (mode === "v4") {
+          showV4QuickChips();
+        }
       }
     }
-
 
     /* ================================
      CHAT TOGGLE
@@ -3192,7 +3206,7 @@
           typingIndicator.style.display = "none";
           chatBody.innerHTML += `
         <div class="message bot"><strong>Bot:</strong> Connection error. Please try again.</div>
-      `;
+      `
           chatBody.scrollTop = chatBody.scrollHeight;
         });
     }
@@ -3225,6 +3239,51 @@
       }
 
       // ==========================================
+      // ROUTE D: v4.0 AGENTIC AI (Simulated IT Helpdesk)
+      // ==========================================
+      if (currentBotMode === "v4") {
+        fetch(V4_AGENT_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "v4",
+            message: text,
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            typingIndicator.style.display = "none";
+            const botMsg = document.createElement("div");
+            botMsg.className = "message bot";
+            chatBody.appendChild(botMsg);
+
+            const badgeHtml = data.badge
+              ? `<div style="font-size: 11px; color: #00d4ff; margin-bottom: 4px;">${data.badge}</div>`
+              : "";
+            const replyText =
+              data.reply ||
+              data.error ||
+              "Unable to process your agentic request right now.";
+            const formatted =
+              badgeHtml + "<strong>Bot:</strong> " + formatGenAIResponse(replyText);
+
+            typeMessage(formatted, botMsg, () => {
+              showV4QuickChips();
+            });
+            chatBody.scrollTop = chatBody.scrollHeight;
+          })
+          .catch((err) => {
+            console.error("v4 Agentic AI Error:", err);
+            typingIndicator.style.display = "none";
+            chatBody.innerHTML += `
+              <div class="message bot"><strong>Bot:</strong> Connection error. Please try again.</div>
+            `;
+            chatBody.scrollTop = chatBody.scrollHeight;
+          });
+        return;
+      }
+
+      // ==========================================
       // ROUTE B & C: v1.0 LEX (OR v3.0 HYBRID: LEX → RAG FALLBACK)
       // ==========================================
       const params = {
@@ -3234,6 +3293,7 @@
         sessionId: sessionId,
         text: text,
       };
+
 
       lexruntime.recognizeText(params, (err, data) => {
         if (err) {
@@ -3249,7 +3309,7 @@
           return;
         }
 
-        // HYBRID CHECK: Kya Lex samajh paya?
+        // HYBRID CHECK:
         const messages = data.messages || [];
         const combinedText = messages
           .filter((m) => m.contentType === "PlainText")
@@ -3451,6 +3511,58 @@
       chatBox.appendChild(container);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
+
+    // ==========================================
+    // v4.0 AGENTIC AI - QUICK DEMO BUTTONS
+    // ==========================================
+    function showV4QuickChips() {
+      const oldChips = chatBody.querySelector(".v4-quick-chips");
+      if (oldChips) oldChips.remove();
+
+      const chipsContainer = document.createElement("div");
+      chipsContainer.className = "v2-quick-chips v4-quick-chips";
+      chipsContainer.style.cssText =
+        "display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;";
+
+      const demoPrompts = [
+  {
+    label: "📅 Schedule Interview",
+    prompt:
+      "Hi, I am a recruiter and would like to schedule an interview with Amol Raut.",
+  },
+  {
+    label: "🛠️ Demo: Create IT Ticket",
+    prompt:
+      "I want to create an IT support ticket.",
+  },
+  {
+    label: "🔍 Check Ticket Status",
+    prompt: "Check my ticket status",
+  },
+  {
+    label: "🔑 Reset Password Demo",
+    prompt: "I need to reset my password.",
+  },
+];
+
+
+      demoPrompts.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.textContent = item.label;
+        btn.style.cssText =
+          "font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 14px; border: 1px solid #007bff; background: #e8f4ff; color: #0056b3; cursor: pointer;";
+
+        btn.onclick = () => {
+          sendMessage(item.prompt);
+        };
+
+        chipsContainer.appendChild(btn);
+      });
+
+      chatBody.appendChild(chipsContainer);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
 
     /* ================================
      INPUT EVENTS
