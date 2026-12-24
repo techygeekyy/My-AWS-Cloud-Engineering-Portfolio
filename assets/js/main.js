@@ -297,3 +297,171 @@ if (resumeForm) {
     }
   });
 }
+
+
+// ==========================================
+// 🔊 Amazon Polly Neural Voice (On-Demand)
+// ==========================================
+const POLLY_API_URL = "https://10f1onllhh.execute-api.us-east-1.amazonaws.com/speak";
+let currentPollyAudio = null;
+
+// Feature flag: set to true when you want to enable Amazon Polly voice playback
+const ENABLE_POLLY_VOICE = false;
+
+function createPollyControlBar(text) {
+  const bar = document.createElement("div");
+  bar.style.cssText = "margin-top:6px; display:flex; gap:8px; align-items:center;";
+
+  const listenBtn = document.createElement("button");
+  listenBtn.type = "button";
+  listenBtn.textContent = "▶ Listen";
+  listenBtn.style.cssText = "background:#f59e0b; color:#111827; border:none; border-radius:14px; padding:4px 12px; cursor:pointer; font-size:11px; font-weight:600; box-shadow:0 2px 6px rgba(0,0,0,0.3);";
+
+
+
+  const stopBtn = document.createElement("button");
+  stopBtn.type = "button";
+  stopBtn.textContent = "⏹ Stop";
+  stopBtn.style.cssText = "display:none; background:#ef4444; color:#fff; border:none; border-radius:14px; padding:4px 12px; cursor:pointer; font-size:11px; font-weight:600;";
+
+
+  const resetButtons = () => {
+    listenBtn.textContent = "▶ Listen";
+    listenBtn.disabled = false;
+    stopBtn.style.display = "none";
+  };
+
+  listenBtn.addEventListener("click", async () => {
+    // Pause any currently playing audio
+    if (currentPollyAudio) {
+      currentPollyAudio.pause();
+      currentPollyAudio.currentTime = 0;
+      currentPollyAudio = null;
+    }
+
+    listenBtn.textContent = "⏳ Loading...";
+    listenBtn.disabled = true;
+
+    try {
+      const res = await fetch(POLLY_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.audio_base64) {
+        throw new Error(data.error || "No audio returned");
+      }
+
+      const audio = new Audio("data:audio/mp3;base64," + data.audio_base64);
+      currentPollyAudio = audio;
+      stopBtn.style.display = "inline-block";
+      listenBtn.textContent = "🔊 Playing...";
+      listenBtn.disabled = true;
+
+      audio.play();
+
+      audio.onended = () => {
+        currentPollyAudio = null;
+        resetButtons();
+      };
+    } catch (err) {
+      console.error("Polly error:", err);
+      listenBtn.textContent = "⚠️ Failed";
+      listenBtn.disabled = false;
+      stopBtn.style.display = "none";
+    }
+  });
+
+  stopBtn.addEventListener("click", () => {
+    if (currentPollyAudio) {
+      currentPollyAudio.pause();
+      currentPollyAudio.currentTime = 0;
+      currentPollyAudio = null;
+    }
+    resetButtons();
+  });
+
+  bar.appendChild(listenBtn);
+  bar.appendChild(stopBtn);
+  return bar;
+}
+
+
+// ==========================================
+// 🎤 Free Voice-to-Text Mic (Production Clean)
+// ==========================================
+function initVoiceMic() {
+  const micBtn = document.getElementById("mic-btn");
+  const inputBox = document.getElementById("userInput"); // Real chat input field ID
+
+  if (!micBtn || !inputBox) return;
+
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // Hide button if browser does not support Web Speech API
+  if (!SpeechRecognition) {
+    micBtn.style.display = "none";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  let isListening = false;
+
+  micBtn.addEventListener("click", () => {
+    if (isListening) {
+      recognition.stop();
+      return;
+    }
+    try {
+      recognition.start();
+    } catch (e) {
+      // Ignore duplicate start calls
+    }
+  });
+
+    recognition.onstart = () => {
+    isListening = true;
+    micBtn.title = "Listening... click to stop";
+    micBtn.classList.add("listening");
+  };
+
+  recognition.onresult = (event) => {
+    let finalTranscript = "";
+    let interimTranscript = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += text;
+      } else {
+        interimTranscript += text;
+      }
+    }
+
+    inputBox.value = (finalTranscript || interimTranscript).trim();
+    inputBox.focus();
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === "not-allowed") {
+      alert("Microphone permission is blocked. Please allow it from the browser address bar lock icon.");
+    }
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    micBtn.title = "Speak to type";
+    micBtn.classList.remove("listening");
+  };
+}
+
+// Initialize on page load
+document.addEventListener("DOMContentLoaded", initVoiceMic);

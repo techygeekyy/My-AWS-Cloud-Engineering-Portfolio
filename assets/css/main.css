@@ -4905,13 +4905,84 @@ section,
   border-radius: 12px 12px 12px 0;
 }
 
-#chat-input button {
-  background: #007b9e; /* For Send Button */
-  color: #ffffff; /* For Send Button */
-  border: none;
-  padding: 0 16px;
-  cursor: pointer;
+/* Input bar always at bottom */
+#chat-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid #ddd;
+  background: #ffffff;
 }
+
+
+/* Auto-growing multi-line chat input (Gemini style) */
+#chat-input textarea {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  max-height: 120px; /* Isse zyada bada hone par scrollbar aa jayega */
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+
+/* Keep Send button styling ONLY on #sendBtn, not on #mic-btn */
+#chat-input #sendBtn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #007b9e;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.2s;
+}
+
+#chat-input #sendBtn:hover {
+  background: #005f7a;
+  transform: scale(1.05);
+}
+
+/* Completely clean, borderless circular mic button */
+#chat-input #mic-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+#chat-input #mic-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111827;
+}
+
+/* Red highlight when mic is listening */
+#chat-input #mic-btn.listening {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  transform: scale(1.1);
+}
+
 
 /* ── AI CHATBOT WIDGET (Cleaned & Optimized) ── */
 /* 1. Base / Desktop Size */
@@ -5008,19 +5079,7 @@ section,
   padding: 5px 14px;
 }
 
-/* Input always at bottom */
-#chat-input {
-  display: flex;
-  border-top: 0px solid #ddd;
-}
 
-/* Input always at bottom */
-#chat-input input {
-  flex: 1;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 0;
-}
 
 /* ================================================
    Global Red Border Hover Effect
@@ -5905,3 +5964,41 @@ body {
         color: #ffffff;
         border-color: #2563eb;
       }
+
+     /* Clean circular mic button with no square box */
+#mic-btn,
+#mic-btn:hover,
+#mic-btn:focus,
+#mic-btn:active {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#mic-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+#mic-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#mic-btn.listening {
+  color: #ef4444 !important;
+  background-color: rgba(239, 68, 68, 0.14) !important;
+  transform: scale(1.1);
+}

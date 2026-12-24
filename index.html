@@ -2994,14 +2994,14 @@
     </div>
 
     <!-- Trio-Mode AI Engine Switcher (v1 Lex | v2 GenAI RAG | v3 Hybrid) -->
-    <div class="ai-mode-bar" style="display: flex; gap: 4px; padding: 6px 8px;">
+    <div class="ai-mode-bar" style="display: flex; gap: 4px; padding: 4px 8px;">
       <button id="btn-mode-v1" class="mode-btn" onclick="switchBotMode('v1')"
         style="flex: 1; font-size: 11px; padding: 6px 4px;">
         v1:Lex
       </button>
       <button id="btn-mode-v2" class="mode-btn" onclick="switchBotMode('v2')"
-        style="flex: 1; font-size: 11px; padding: 6px 4px;">
-        v2:RAG
+        style="flex: 1; font-size: 10px; padding: 6px 4px;">
+        v2:Gemini RAG
       </button>
       <button id="btn-mode-v3" class="mode-btn" onclick="switchBotMode('v3')"
         style="flex: 1; font-size: 11px; padding: 6px 4px;">
@@ -3009,7 +3009,7 @@
       </button>
       <button id="btn-mode-v4" class="mode-btn active" onclick="switchBotMode('v4')"
         style="flex: 1; font-size: 11px; padding: 6px 4px;">
-        v4:Agentic
+        v4:Agentic AI
       </button>
     </div>
 
@@ -3022,9 +3022,23 @@
 
     <div id="chatBody"></div>
     <div id="chat-input">
-      <input id="userInput" type="text" placeholder="Type a message..." />
-      <button id="sendBtn">Send</button>
+      <textarea id="userInput" rows="1" placeholder="Type a message..."></textarea>
+      <button type="button" id="mic-btn" title="Speak to type"
+        style="width:36px; height:36px; min-width:36px; border-radius:50%; background:transparent; border:none; padding:0; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#9ca3af; transition:background 0.2s, color 0.2s, transform 0.2s;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" x2="12" y1="19" y2="22" />
+        </svg>
+      </button>
+      <button type="button" id="sendBtn" title="Send message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+        </svg>
+      </button>
     </div>
+
     <div class="ai-disclaimer">
       ⚡ AI Assistant can make mistakes.
     </div>
@@ -3258,18 +3272,30 @@
             chatBody.appendChild(botMsg);
 
             const badgeHtml = data.badge
-              ? `<div style="font-size: 11px; color: #00d4ff; margin-bottom: 4px;">${data.badge}</div>`
+              ? `<span style="display:inline-block;margin-bottom:4px;padding:2px 8px;font-size:11px;border-radius:10px;background:#0c4a6e;color:#ffffff;font-weight:600;border:1px solid #38bdf8;">${data.badge}</span><br>`
               : "";
+
+
+
+
+
             const replyText =
               data.reply ||
               data.error ||
               "Unable to process your agentic request right now.";
+
             const formatted =
               badgeHtml + "<strong>Bot:</strong> " + formatGenAIResponse(replyText);
 
             typeMessage(formatted, botMsg, () => {
+              // Only render Polly Listen/Stop buttons when the feature flag is enabled
+              if (ENABLE_POLLY_VOICE) {
+                botMsg.appendChild(createPollyControlBar(replyText));
+              }
+              chatBody.scrollTop = chatBody.scrollHeight;
               showV4QuickChips();
             });
+
             chatBody.scrollTop = chatBody.scrollHeight;
           })
           .catch((err) => {
@@ -3299,7 +3325,7 @@
         if (err) {
           console.error("Lex Error:", err);
           if (currentBotMode === "v3") {
-            callGenAIRAG(text, "🧠 Hybrid Fallback → Gemini RAG");
+            callGenAIRAG(text, "🧠 v3.0 Hybrid Fallback → RAG");
             return;
           }
           typingIndicator.style.display = "none";
@@ -3328,7 +3354,7 @@
             data.sessionState.intent.name === "FallbackIntent");
 
         if (currentBotMode === "v3" && lexDidNotUnderstand) {
-          callGenAIRAG(text, "🧠 Hybrid Fallback → Gemini RAG");
+          callGenAIRAG(text, "🧠 v3.0 Hybrid Fallback → Gemini RAG");
           return;
         }
 
@@ -3337,7 +3363,7 @@
 
         const lexBadge =
           currentBotMode === "v3"
-            ? `<span style="display:inline-block;margin-bottom:4px;padding:2px 8px;font-size:11px;border-radius:10px;background:#14532d;color:#ffffff;font-weight:600;border:1px solid #22c55e;">⚡ Hybrid → Amazon Lex</span><br>`
+            ? `<span style="display:inline-block;margin-bottom:4px;padding:2px 8px;font-size:11px;border-radius:10px;background:#14532d;color:#ffffff;font-weight:600;border:1px solid #22c55e;">⚡ v3.0 Hybrid → Amazon Lex</span><br>`
             : `<span style="display:inline-block;margin-bottom:4px;padding:2px 8px;font-size:11px;border-radius:10px;background:#14532d;color:#ffffff;font-weight:600;border:1px solid #22c55e;">⚡ v1.0 Amazon Lex</span><br>`;
 
 
@@ -3525,25 +3551,25 @@
         "display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;";
 
       const demoPrompts = [
-  {
-    label: "📅 Schedule Interview",
-    prompt:
-      "Hi, I am a recruiter and would like to schedule an interview with Amol Raut.",
-  },
-  {
-    label: "🛠️ Demo: Create IT Ticket",
-    prompt:
-      "I want to create an IT support ticket.",
-  },
-  {
-    label: "🔍 Check Ticket Status",
-    prompt: "Check my ticket status",
-  },
-  {
-    label: "🔑 Reset Password Demo",
-    prompt: "I need to reset my password.",
-  },
-];
+        {
+          label: "📅 Schedule Interview",
+          prompt:
+            "Hi, I am a recruiter and would like to schedule an interview with Amol Raut.",
+        },
+        {
+          label: "🛠️ Demo: Create IT Ticket",
+          prompt:
+            "I want to create an IT support ticket.",
+        },
+        {
+          label: "🔍 Check Ticket Status",
+          prompt: "Check my ticket status",
+        },
+        {
+          label: "🔑 Reset Password Demo",
+          prompt: "I need to reset my password.",
+        },
+      ];
 
 
       demoPrompts.forEach((item) => {
@@ -3577,17 +3603,34 @@
       chatBody.appendChild(msg);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", () => {
       const sendBtn = document.getElementById("sendBtn");
       const input = document.getElementById("userInput");
       const clearBtn = document.getElementById("clearBtn");
 
-      sendBtn.addEventListener("click", () => sendMessage());
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") sendMessage();
+      sendBtn.addEventListener("click", () => {
+        sendMessage();
+        input.style.height = "auto"; // Reset height after sending
       });
+
+      // Auto-grow textarea height as user types (Gemini-style wrapping)
+      input.addEventListener("input", () => {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 120) + "px";
+      });
+
+      // Send on Enter, allow new line on Shift+Enter
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+          input.style.height = "auto"; // Reset height after sending
+        }
+      });
+
       clearBtn.addEventListener("click", clearChat);
     });
+
   </script>
 
   <!--Contact Form Lambda-API-->
