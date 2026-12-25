@@ -465,3 +465,184 @@ function initVoiceMic() {
 
 // Initialize on page load
 document.addEventListener("DOMContentLoaded", initVoiceMic);
+
+/**
+ * Render an Inline Interview Booking Card inside #chatBody
+ * Automatically populates #userInput and triggers #sendBtn
+ */
+function renderInterviewBookingCard() {
+  const chatBody = document.getElementById("chatBody");
+  if (!chatBody) return;
+
+  // Prevent duplicate open cards if user clicks/types twice
+  const existingCard = chatBody.querySelector(".booking-card");
+  if (existingCard) {
+    existingCard.scrollIntoView({ behavior: "smooth", block: "end" });
+    return;
+  }
+
+  // Default minimum date = tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const minDateISO = tomorrow.toISOString().split("T")[0];
+
+  const card = document.createElement("div");
+  card.className = "booking-card";
+  card.innerHTML = `
+    <div class="booking-card-header">
+      <h4>Schedule an Interview</h4>
+      <p>Amol Raut • AWS Cloud &amp; DevOps Engineer</p>
+    </div>
+    <div class="booking-card-body">
+      <div class="booking-field">
+        <label for="bk-email">Recruiter Email *</label>
+        <input type="email" id="bk-email" placeholder="hr@company.com" required />
+      </div>
+
+      <div class="booking-field">
+        <label for="bk-date">Preferred Date *</label>
+        <input type="date" id="bk-date" min="${minDateISO}" value="${minDateISO}" required />
+      </div>
+
+      <div class="booking-field">
+        <label>Select Time Slot (IST) *</label>
+        <div class="slot-grid">
+          <button type="button" class="slot-btn" data-time="10:00 AM">10:00 AM</button>
+          <button type="button" class="slot-btn active" data-time="12:00 PM">12:00 PM</button>
+          <button type="button" class="slot-btn" data-time="2:00 PM">2:00 PM</button>
+          <button type="button" class="slot-btn" data-time="4:00 PM">4:00 PM</button>
+        </div>
+                <div class="booking-row" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 8px;">
+          <select id="bk-hour" class="time-select">
+            <option value="01">01</option>
+            <option value="02">02</option>
+            <option value="03">03</option>
+            <option value="04">04</option>
+            <option value="05">05</option>
+            <option value="06">06</option>
+            <option value="07">07</option>
+            <option value="08">08</option>
+            <option value="09">09</option>
+            <option value="10">10</option>
+            <option value="11" selected>11</option>
+            <option value="12">12</option>
+          </select>
+          <select id="bk-min" class="time-select">
+            <option value="00">00</option>
+            <option value="15">15</option>
+            <option value="30" selected>30</option>
+            <option value="45">45</option>
+          </select>
+          <select id="bk-period" class="time-select">
+            <option value="AM" selected>AM</option>
+            <option value="PM">PM</option>
+          </select>
+        </div>
+
+      </div>
+
+
+
+      <div class="booking-row">
+        <div class="booking-field">
+          <label for="bk-name">Your Name</label>
+          <input type="text" id="bk-name" placeholder="Optional" />
+        </div>
+        <div class="booking-field">
+          <label for="bk-company">Company</label>
+          <input type="text" id="bk-company" placeholder="Optional" />
+        </div>
+      </div>
+
+      <p class="booking-error" id="bk-error"></p>
+      <button type="button" class="booking-submit-btn">Confirm Interview</button>
+    </div>
+  `;
+
+      // Time slot + custom AM/PM dropdown sync
+  let selectedTime = "11:30 AM";
+  const slotButtons = card.querySelectorAll(".slot-btn");
+  const hourSelect = card.querySelector("#bk-hour");
+  const minSelect = card.querySelector("#bk-min");
+  const periodSelect = card.querySelector("#bk-period");
+
+  // Update selectedTime whenever any dropdown changes
+  function updateFromDropdowns() {
+    slotButtons.forEach((b) => b.classList.remove("active"));
+    const h = parseInt(hourSelect.value, 10);
+    selectedTime = `${h}:${minSelect.value} ${periodSelect.value}`;
+  }
+
+  hourSelect.addEventListener("change", updateFromDropdowns);
+  minSelect.addEventListener("change", updateFromDropdowns);
+  periodSelect.addEventListener("change", updateFromDropdowns);
+
+  // Clicking a quick slot button updates the dropdowns too
+  slotButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      slotButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedTime = btn.dataset.time;
+
+      const [timePart, period] = selectedTime.split(" ");
+      const [hh, mm] = timePart.split(":");
+      hourSelect.value = hh.padStart(2, "0");
+      minSelect.value = mm.padStart(2, "0");
+      periodSelect.value = period;
+    });
+  });
+
+
+
+  // Submit handler
+  const submitBtn = card.querySelector(".booking-submit-btn");
+  const errorBox = card.querySelector("#bk-error");
+
+  submitBtn.addEventListener("click", () => {
+    const email = card.querySelector("#bk-email").value.trim();
+    const dateISO = card.querySelector("#bk-date").value;
+    const hrName = card.querySelector("#bk-name").value.trim();
+    const company = card.querySelector("#bk-company").value.trim();
+
+    if (!email || !email.includes("@")) {
+      errorBox.textContent = "Please enter a valid recruiter email.";
+      errorBox.style.display = "block";
+      return;
+    }
+    if (!dateISO) {
+      errorBox.textContent = "Please pick an interview date.";
+      errorBox.style.display = "block";
+      return;
+    }
+
+    errorBox.style.display = "none";
+
+    // Convert YYYY-MM-DD -> DD-MM-YYYY
+    const [yyyy, mm, dd] = dateISO.split("-");
+    const formattedDate = `${dd}-${mm}-${yyyy}`;
+
+    let bookingPrompt = `Please schedule an interview for email ${email} on ${formattedDate} at ${selectedTime} IST.`;
+    if (hrName) bookingPrompt += ` Recruiter name: ${hrName}.`;
+    if (company) bookingPrompt += ` Company: ${company}.`;
+
+    // Show confirmation state inside the card
+    card.querySelector(".booking-card-body").innerHTML = `
+      <div class="booking-success-box">
+        <strong>Request Sent! ✅</strong><br/>
+        Email: ${email}<br/>
+        Date: ${formattedDate} • ${selectedTime} IST
+      </div>
+    `;
+
+    // Automatically fill #userInput and click #sendBtn
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    if (userInput && sendBtn) {
+      userInput.value = bookingPrompt;
+      sendBtn.click();
+    }
+  });
+
+  chatBody.appendChild(card);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
